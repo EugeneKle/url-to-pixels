@@ -5,6 +5,7 @@ import NoteBlock from '@/components/NoteBlock.vue'
 import FactList from '@/lab/FactList.vue'
 import StationLink from '@/lab/StationLink.vue'
 import {
+  MAX_BODY_MIB,
   cacheModes,
   corsSafelistedResponseHeaders,
   resolveLabUrl,
@@ -137,8 +138,8 @@ const hiddenHeaderNote = computed(() => {
 
     <template v-else>
       <p class="text-body-medium">
-        Настоящий <code class="lab-mono">fetch()</code> из твоего браузера. Выбери адрес, режим кэша — и смотри, что
-        вернулось и что видно JavaScript.
+        Браузер отправит настоящий запрос без cookie. Не вставляй ссылки с паролями, токенами или личными данными.
+        Лимит ответа — {{ MAX_BODY_MIB }} МиБ после распаковки.
       </p>
 
       <div class="lab-row">
@@ -164,7 +165,7 @@ const hiddenHeaderNote = computed(() => {
         autocapitalize="off"
         :hint="resolved ? `→ ${resolved.href}${activeHint ? ` — ${activeHint}` : ''}` : ''"
         persistent-hint
-        :error-messages="resolved ? [] : ['Не получается превратить это в адрес']"
+        :error-messages="resolved ? [] : ['Укажи HTTPS-адрес без логина и пароля или путь на этом сайте.']"
         class="fetch-lab__input"
         @keydown.enter="send"
       />
@@ -219,7 +220,7 @@ const hiddenHeaderNote = computed(() => {
           </p>
         </template>
 
-        <v-alert v-else-if="outcome" :type="outcome.reason === 'timeout' ? 'warning' : 'error'" variant="tonal">
+        <v-alert v-else-if="outcome" :type="outcome.reason === 'timeout' || outcome.reason === 'too-large' ? 'warning' : 'error'" variant="tonal">
           <template v-if="outcome.reason === 'cors'">
             <div class="lab-note">
               <p>
@@ -232,10 +233,7 @@ const hiddenHeaderNote = computed(() => {
               </p>
             </div>
           </template>
-          <template v-else-if="outcome.reason === 'mixed-content'">
-            Страница открыта по HTTPS, а адрес — http://. Браузер блокирует такой «смешанный контент»: незашифрованный запрос
-            выдал бы данные по дороге.
-          </template>
+          <template v-else-if="outcome.reason === 'too-large'">Ответ слишком большой. Загрузка остановлена.</template>
           <template v-else-if="outcome.reason === 'timeout'">Ответа нет 15 секунд — запрос отменён.</template>
           <template v-else>Сетевая ошибка: сервер недоступен или соединение оборвалось.</template>
           <div class="text-body-small lab-mono mt-2">{{ outcome.message }} · {{ formatMs(outcome.duration) }}</div>

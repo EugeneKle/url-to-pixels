@@ -38,7 +38,7 @@ export interface FetchFailure {
   ok: false
   url: string
   duration: number
-  reason: 'cors' | 'mixed-content' | 'network' | 'timeout'
+  reason: 'cors' | 'too-large' | 'network' | 'timeout'
   message: string
   crossOrigin: boolean
 }
@@ -48,7 +48,11 @@ export type FetchOutcome = FetchSuccess | FetchFailure
 /** Relative paths resolve against the document, so presets work under a GitHub Pages sub-path and in dev. */
 export function resolveLabUrl(input: string): URL | null {
   try {
-    return new URL(input.trim(), document.baseURI)
+    if (!input.trim()) return null
+    const url = new URL(input.trim(), document.baseURI)
+    const localPreview = url.protocol === 'http:' && url.origin === location.origin
+    if ((!localPreview && url.protocol !== 'https:') || url.username || url.password) return null
+    return url
   } catch {
     return null
   }
@@ -91,6 +95,28 @@ async function findTimingEntry(
 }
 
 const TIMEOUT_MS = 15000
+export const MAX_BODY_MIB = 5
+const MAX_BODY_BYTES = MAX_BODY_MIB * 1024 * 1024
+
+// Count decoded bytes even for compressed responses or streams without Content-Length.
+async function measureBody(response: Response, controller: AbortController): Promise<number | null> {
+  if (!response.body) return 0
+  const reader = response.body.getReader()
+  let bytes = 0
+  try {
+    while (true) {
+      const { done, value } = await reader.read()
+      if (done) return bytes
+      bytes += value.byteLength
+      if (bytes > MAX_BODY_BYTES) {
+        controller.abort()
+        return null
+      }
+    }
+  } finally {
+    reader.releaseLock()
+  }
+}
 
 export async function runFetch(url: URL, method: FetchMethod, cache: FetchCacheMode): Promise<FetchOutcome> {
   const crossOrigin = url.origin !== location.origin
@@ -99,8 +125,24 @@ export async function runFetch(url: URL, method: FetchMethod, cache: FetchCacheM
   const observer = observeResources()
   const started = performance.now()
   try {
-    const response = await fetch(url, { method, cache, signal: controller.signal })
-    const body = method === 'HEAD' ? new ArrayBuffer(0) : await response.arrayBuffer()
+    const response = await fetch(url, {
+      method,
+      cache,
+      signal: controller.signal,
+      credentials: 'omit',
+      referrerPolicy: 'no-referrer',
+    })
+    const bodySize = method === 'HEAD' ? 0 : await measureBody(response, controller)
+    if (bodySize === null) {
+      return {
+        ok: false,
+        url: url.href,
+        duration: performance.now() - started,
+        reason: 'too-large',
+        message: `Лимит после распаковки — ${MAX_BODY_MIB} МиБ.`,
+        crossOrigin,
+      }
+    }
     const duration = performance.now() - started
     const timing = typeof performance.getEntriesByName === 'function'
       ? await findTimingEntry([url.href, response.url], started, observer.entries)
@@ -113,7 +155,7 @@ export async function runFetch(url: URL, method: FetchMethod, cache: FetchCacheM
       type: response.type,
       redirected: response.redirected,
       headers: [...response.headers.entries()],
-      bodySize: body.byteLength,
+      bodySize,
       duration,
       timing,
       crossOrigin,
@@ -124,7 +166,7 @@ export async function runFetch(url: URL, method: FetchMethod, cache: FetchCacheM
       return { ok: false, url: url.href, duration, reason: 'timeout', message: 'Сервер не ответил за 15 секунд.', crossOrigin }
     }
     const message = error instanceof Error ? `${error.name}: ${error.message}` : String(error)
-    const reason = location.protocol === 'https:' && url.protocol === 'http:' ? 'mixed-content' : crossOrigin ? 'cors' : 'network'
+    const reason = crossOrigin ? 'cors' : 'network'
     return { ok: false, url: url.href, duration, reason, message, crossOrigin }
   } finally {
     clearTimeout(timer)
