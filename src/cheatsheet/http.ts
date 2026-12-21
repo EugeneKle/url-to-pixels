@@ -1,0 +1,195 @@
+import { mdiArrowDecision, mdiFormatListBulletedType, mdiTagTextOutline } from '@mdi/js'
+import type { CheatSection } from '@/cheatsheet/types'
+
+export const methods: CheatSection = {
+  id: 'methods',
+  title: 'HTTP-методы',
+  icon: mdiArrowDecision,
+  color: 'phase-http',
+  stations: ['http-request'],
+  summary: 'Безопасный = ничего не меняет. Идемпотентный = повтор даёт тот же итог',
+  blocks: [
+    {
+      kind: 'table',
+      columns: ['Метод', 'Безопасный', 'Идемпотентный', 'Тело запроса', 'Зачем'],
+      rows: [
+        ['`GET`', 'да', 'да', 'не принято', 'получить ресурс'],
+        ['`HEAD`', 'да', 'да', 'нет', 'как GET, но только заголовки ответа'],
+        ['`POST`', 'нет', 'нет', 'да', 'создать, отправить форму, «сделай действие»'],
+        ['`PUT`', 'нет', 'да', 'да', 'положить ресурс целиком, заменив старый'],
+        ['`PATCH`', 'нет', 'не обязательно', 'да', 'частично изменить ресурс'],
+        ['`DELETE`', 'нет', 'да', 'редко', 'удалить'],
+        ['`OPTIONS`', 'да', 'да', 'редко', 'что умеет сервер; CORS preflight'],
+        ['`CONNECT`', 'нет', 'нет', '—', 'туннель через прокси (HTTPS через прокси)'],
+      ],
+    },
+  ],
+  note: 'Идемпотентные запросы браузер и прокси могут безопасно повторить после обрыва. POST повторять нельзя — отсюда «Отправить форму ещё раз?».',
+}
+
+export const statusCodes: CheatSection = {
+  id: 'status-codes',
+  title: 'Коды ответа',
+  icon: mdiFormatListBulletedType,
+  color: 'phase-http',
+  stations: ['http-response'],
+  summary: 'Первая цифра — класс: 1 инфо, 2 успех, 3 редирект, 4 ошибка клиента, 5 ошибка сервера',
+  blocks: [
+    {
+      kind: 'list',
+      title: '1xx — информация',
+      mono: true,
+      items: [
+        { name: '100 Continue', text: 'заголовки приняты, шли тело' },
+        { name: '101 Switching Protocols', text: 'переходим на другой протокол, например WebSocket' },
+        { name: '103 Early Hints', text: 'подсказки `Link: preload` до основного ответа' },
+      ],
+    },
+    {
+      kind: 'list',
+      title: '2xx — успех',
+      mono: true,
+      items: [
+        { name: '200 OK', text: 'всё хорошо, вот ответ' },
+        { name: '201 Created', text: 'ресурс создан; где он — в `Location`' },
+        { name: '204 No Content', text: 'успех, тела нет' },
+        { name: '206 Partial Content', text: 'кусок файла по `Range` — видео, докачка' },
+      ],
+    },
+    {
+      kind: 'list',
+      title: '3xx — перенаправление',
+      mono: true,
+      items: [
+        { name: '301 Moved Permanently', text: 'переехал навсегда; браузер кэширует; POST может стать GET' },
+        { name: '302 Found', text: 'временно в другом месте' },
+        { name: '303 See Other', text: 'после POST иди сюда методом GET' },
+        { name: '304 Not Modified', text: 'ответ на условный запрос: твоя копия свежая, тела нет' },
+        { name: '307 Temporary Redirect', text: 'как 302, но метод и тело сохраняются' },
+        { name: '308 Permanent Redirect', text: 'как 301, но метод и тело сохраняются' },
+      ],
+    },
+    {
+      kind: 'list',
+      title: '4xx — ошибка клиента',
+      mono: true,
+      items: [
+        { name: '400 Bad Request', text: 'запрос кривой' },
+        { name: '401 Unauthorized', text: 'не знаем, кто ты: нужна аутентификация' },
+        { name: '403 Forbidden', text: 'знаем, кто ты, но нельзя' },
+        { name: '404 Not Found', text: 'такого нет' },
+        { name: '405 Method Not Allowed', text: 'этот метод здесь не поддерживается' },
+        { name: '409 Conflict', text: 'конфликт с текущим состоянием ресурса' },
+        { name: '410 Gone', text: 'был, но удалён навсегда' },
+        { name: '413 Content Too Large', text: 'тело запроса слишком большое' },
+        { name: '415 Unsupported Media Type', text: 'такой `Content-Type` не принимаем' },
+        { name: '422 Unprocessable Content', text: 'формат верный, данные — нет (валидация)' },
+        { name: '429 Too Many Requests', text: 'слишком часто; когда можно снова — в `Retry-After`' },
+      ],
+    },
+    {
+      kind: 'list',
+      title: '5xx — ошибка сервера',
+      mono: true,
+      items: [
+        { name: '500 Internal Server Error', text: 'сервер упал на твоём запросе' },
+        { name: '502 Bad Gateway', text: 'прокси или CDN получил плохой ответ от сервера за ним' },
+        { name: '503 Service Unavailable', text: 'перегружен или на обслуживании' },
+        { name: '504 Gateway Timeout', text: 'прокси не дождался сервера за ним' },
+      ],
+    },
+  ],
+  note: 'Ошибка CORS или обрыв сети — это не код ответа: `fetch` отклоняет промис, а в DevTools видно `(failed)` или `CORS error`.',
+}
+
+export const headers: CheatSection = {
+  id: 'headers',
+  title: 'Заголовки',
+  icon: mdiTagTextOutline,
+  color: 'phase-http',
+  stations: ['http-request', 'http-response', 'caching-cookies'],
+  summary: 'Те, что фронтендер встречает каждый день',
+  blocks: [
+    {
+      kind: 'list',
+      title: 'Запрос: кто и что хочет',
+      mono: true,
+      items: [
+        { name: 'Host', text: 'какой сайт на этом IP нужен; в HTTP/2 и 3 — псевдозаголовок `:authority`' },
+        { name: 'User-Agent', text: 'какой браузер и какая ОС' },
+        { name: 'Referer', text: 'с какой страницы пришёл запрос (опечатка в названии историческая)' },
+        { name: 'Accept', text: 'какие форматы ответа подходят' },
+        { name: 'Accept-Language', text: 'предпочитаемые языки' },
+        { name: 'Accept-Encoding', text: 'какое сжатие понимает браузер: `gzip`, `br`, `zstd`' },
+        { name: 'Content-Type', text: 'формат тела запроса, например `application/json`' },
+        { name: 'Authorization', text: 'токен или логин, например `Bearer …`' },
+        { name: 'Cookie', text: 'cookies этого сайта' },
+        { name: 'Range', text: 'дай только часть файла' },
+        { name: 'Sec-Fetch-Site / -Mode / -Dest', text: 'откуда и зачем запрос; ставит браузер, JS подделать не может' },
+      ],
+    },
+    {
+      kind: 'list',
+      title: 'Ответ: про содержимое',
+      mono: true,
+      items: [
+        { name: 'Content-Type', text: 'MIME-тип и кодировка: `text/html; charset=utf-8`' },
+        { name: 'Content-Length', text: 'размер тела в байтах' },
+        { name: 'Content-Encoding', text: 'чем сжато тело: `gzip`, `br`, `zstd`' },
+        { name: 'Vary', text: 'от каких заголовков запроса зависит ответ — кэш хранит варианты отдельно' },
+        { name: 'Location', text: 'куда идти при редиректе (или где созданный ресурс)' },
+        { name: 'Retry-After', text: 'когда повторить при 429 и 503' },
+        { name: 'Link', text: 'подсказки `preload` / `preconnect`, в том числе в 103' },
+      ],
+    },
+    {
+      kind: 'list',
+      title: 'Кэш (подробно — ниже)',
+      mono: true,
+      items: [
+        { name: 'Cache-Control', text: 'главное правило кэширования; бывает и в запросе' },
+        { name: 'ETag', text: 'отпечаток версии ответа' },
+        { name: 'Last-Modified', text: 'когда ресурс менялся' },
+        { name: 'If-None-Match / If-Modified-Since', text: 'запрос: «вот моя версия — изменилось?»' },
+        { name: 'Age', text: 'сколько секунд ответ уже лежит в общем кэше (CDN)' },
+        { name: 'Expires', text: 'старый способ задать срок; `max-age` важнее' },
+      ],
+    },
+    {
+      kind: 'list',
+      title: 'Cookies и CORS (подробно — ниже)',
+      mono: true,
+      items: [
+        { name: 'Set-Cookie', text: 'ответ: «сохрани cookie»; из JS не читается' },
+        { name: 'Origin', text: 'запрос: схема + хост + порт страницы, откуда запрос' },
+        { name: 'Access-Control-Allow-Origin', text: 'ответ: какому origin можно читать ответ' },
+      ],
+    },
+    {
+      kind: 'list',
+      title: 'Безопасность',
+      mono: true,
+      items: [
+        { name: 'Strict-Transport-Security', text: 'HSTS: только HTTPS на заданный срок' },
+        { name: 'Content-Security-Policy', text: 'откуда можно грузить скрипты, стили, картинки' },
+        { name: 'X-Content-Type-Options: nosniff', text: 'не угадывать тип, верить `Content-Type`' },
+        { name: 'X-Frame-Options', text: 'можно ли встроить в iframe; современная замена — CSP `frame-ancestors`' },
+        { name: 'Referrer-Policy', text: 'сколько адреса отдавать в `Referer`' },
+        { name: 'Permissions-Policy', text: 'какие API (камера, геолокация…) разрешены' },
+        { name: 'Cross-Origin-Opener-Policy / -Embedder-Policy', text: 'изоляция от чужих окон и ресурсов' },
+      ],
+    },
+    {
+      kind: 'list',
+      title: 'Соединение и отладка',
+      mono: true,
+      items: [
+        { name: 'Connection / Keep-Alive', text: 'держать ли соединение (HTTP/1.1); в HTTP/2 и 3 запрещены' },
+        { name: 'Upgrade', text: 'просьба сменить протокол, например на WebSocket' },
+        { name: 'Alt-Svc', text: '«я умею HTTP/3 вот здесь» — так браузер узнаёт про h3' },
+        { name: 'Server-Timing', text: 'метрики сервера; видны во вкладке Timing в DevTools' },
+        { name: 'Timing-Allow-Origin', text: 'разрешает чужим страницам видеть детальный Resource Timing' },
+      ],
+    },
+  ],
+}
