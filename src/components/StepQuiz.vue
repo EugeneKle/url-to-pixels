@@ -59,10 +59,12 @@ function reveal() {
         :key="index"
         class="step-quiz__option"
         :class="`step-quiz__option--${optionState(index)}`"
-        :color="optionState(index) === 'correct' ? 'success' : optionState(index) === 'wrong' ? 'error' : undefined"
-        :variant="optionState(index) === 'idle' ? 'outlined' : 'tonal'"
+        :color="optionState(index) === 'correct' ? 'success' : optionState(index) === 'wrong' ? 'error' : 'surface-light'"
+        :variant="optionState(index) === 'idle' ? 'flat' : 'tonal'"
         :disabled="solved ? optionState(index) !== 'correct' : optionState(index) === 'wrong'"
         :aria-pressed="optionState(index) !== 'idle'"
+        rounded="lg"
+        height="auto"
         size="large"
         block
         @click="pick(index)"
@@ -103,13 +105,12 @@ function reveal() {
 .step-quiz__options {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 6px;
 }
 
 .step-quiz__option {
-  height: auto !important;
   min-height: 56px;
-  padding-block: 10px;
+  padding: 12px 16px;
   justify-content: flex-start;
   text-align: start;
 }
@@ -137,7 +138,7 @@ function reveal() {
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  border: 2px solid currentColor;
+  background: color-mix(in srgb, currentColor 12%, transparent);
   font-weight: 700;
   font-size: 0.875rem;
 }

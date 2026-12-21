@@ -27,5 +27,36 @@ export function useThemePreference() {
     }
   }
 
-  return { isDark, toggleTheme }
+  function setAccent(accent: (typeof accents)[number]) {
+    for (const mode of ['light', 'dark'] as const) {
+      const colors = theme.themes.value[mode]?.colors
+      if (colors) colors.primary = accent[mode]
+    }
+    try {
+      localStorage.setItem(ACCENT_KEY, accent.light)
+    } catch {
+      // The selected accent still works for the current session.
+    }
+  }
+
+  const primary = computed(() => theme.global.current.value.colors.primary)
+  return { isDark, toggleTheme, primary, setAccent }
+}
+
+export const accents = [
+  { label: 'Лаванда', dark: '#C4B6FF', light: '#5741B8' },
+  { label: 'Мята', dark: '#81DECB', light: '#006B5D' },
+  { label: 'Небо', dark: '#A3CBFF', light: '#205CB3' },
+  { label: 'Роза', dark: '#FFB1CD', light: '#9B315F' },
+]
+
+const ACCENT_KEY = 'url-to-pixels:accent'
+
+export function readAccent() {
+  try {
+    const saved = localStorage.getItem(ACCENT_KEY)
+    return accents.find((accent) => accent.light === saved) ?? accents[0]!
+  } catch {
+    return accents[0]!
+  }
 }

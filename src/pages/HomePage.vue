@@ -1,12 +1,15 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import { mdiArrowRight, mdiCheckCircle, mdiChevronRight, mdiPlay, mdiRestart } from '@mdi/js'
+import { computed, shallowRef } from 'vue'
+import { mdiArrowRight, mdiCheckCircle, mdiChevronRight, mdiClockOutline, mdiPlay, mdiRestart } from '@mdi/js'
+import CourseArt from '@/components/CourseArt.vue'
 import { useProgress } from '@/composables/useProgress'
 import { phases } from '@/phases'
 import { getStation, stations } from '@/stations'
-import type { PhaseId, Station } from '@/types'
+import type { Station } from '@/types'
 
 const { continueTarget, hasProgress, allDone, stationStates, recommendedStationId } = useProgress()
+
+const hoveredLesson = shallowRef<string>()
 
 const continueStation = computed(() =>
   continueTarget.value ? getStation(continueTarget.value.stationId) : undefined,
@@ -33,22 +36,6 @@ const continueHint = computed(() => {
 
 const doneCount = computed(() => stations.filter((station) => stationStates.value[station.id]?.status === 'done').length)
 
-interface PhaseGroup {
-  phase: PhaseId
-  stations: { station: Station; number: number }[]
-}
-
-const groups = computed<PhaseGroup[]>(() => {
-  const result: PhaseGroup[] = []
-  stations.forEach((station, index) => {
-    const previous = result[result.length - 1]
-    const item = { station, number: index + 1 }
-    if (previous?.phase === station.phase) previous.stations.push(item)
-    else result.push({ phase: station.phase, stations: [item] })
-  })
-  return result
-})
-
 function statusText(station: Station): string {
   const state = stationStates.value[station.id]
   if (!state || state.status === 'not-started') return `${station.minutes} мин`
@@ -58,204 +45,227 @@ function statusText(station: Station): string {
 </script>
 
 <template>
-  <div class="app-content">
+  <div class="app-content course">
     <section class="hero">
-      <h1 class="text-headline-medium hero__title">Что происходит, когда ты вводишь адрес сайта?</h1>
-      <p class="text-body-large text-medium-emphasis">
-        За {{ stations.length }} коротких уроков ты узнаешь, как браузер находит сайт, получает данные и рисует страницу.
-      </p>
-      <v-btn
-        class="hero__button"
-        color="primary"
-        size="x-large"
-        variant="flat"
-        :to="continueLink"
-        :prepend-icon="allDone ? mdiRestart : mdiPlay"
-        :append-icon="mdiArrowRight"
-      >
-        {{ continueLabel }}
-      </v-btn>
-      <p class="text-body-medium text-medium-emphasis mt-2">{{ continueHint }}</p>
-      <p class="text-label-large mt-1">Пройдено {{ doneCount }} из {{ stations.length }} уроков</p>
+      <div>
+        <h1 class="hero__title">Как браузер<br />открывает сайт?</h1>
+        <p class="hero__intro text-body-large">
+          {{ stations.length }} коротких уроков о том, как браузер находит сайт, получает данные и рисует страницу.
+        </p>
+        <div class="hero__actions">
+          <v-btn
+            color="primary"
+            size="x-large"
+            variant="flat"
+            :to="continueLink"
+            :prepend-icon="allDone ? mdiRestart : mdiPlay"
+          >
+            {{ continueLabel }}
+          </v-btn>
+          <CourseArt class="hero__mini" />
+        </div>
+        <p class="hero__hint text-body-medium">{{ continueHint }}</p>
+      </div>
+      <CourseArt class="hero__art" />
     </section>
 
-    <h2 class="visually-hidden">Уроки курса</h2>
-    <section
-      v-for="group in groups"
-      :key="group.phase"
-      class="phase-group"
-      :style="{ '--phase-color': `var(--v-theme-${phases[group.phase].color})` }"
-    >
-      <h3 class="phase-group__title text-label-large">{{ phases[group.phase].title }}</h3>
-      <ol class="phase-group__list">
-        <li
-          v-for="{ station, number } in group.stations"
-          :key="station.id"
-          class="phase-group__item"
-          :class="`phase-group__item--${stationStates[station.id]?.status ?? 'not-started'}`"
-          :value="number"
+    <header class="course__heading">
+      <h2 class="text-headline-small font-weight-bold">Уроки курса</h2>
+      <span class="text-label-large text-medium-emphasis">Пройдено {{ doneCount }} из {{ stations.length }}</span>
+    </header>
+    <ol class="lessons">
+      <li v-for="(station, index) in stations" :key="station.id">
+        <v-card
+          class="station-card"
+          :class="{ 'station-card--recommended': station.id === recommendedStationId }"
+          :to="`/station/${station.id}`"
+          variant="flat"
+          @mouseenter="hoveredLesson = station.id"
+          @mouseleave="hoveredLesson = undefined"
+          @focus="hoveredLesson = station.id"
+          @blur="hoveredLesson = undefined"
         >
-          <v-card
-            class="station-card"
-            :class="{ 'station-card--recommended': station.id === recommendedStationId }"
-            :to="`/station/${station.id}`"
-            :variant="station.id === recommendedStationId ? 'outlined' : 'flat'"
-            :color="station.id === recommendedStationId ? 'primary' : undefined"
-          >
-            <div class="station-card__body">
-              <v-avatar class="station-card__icon" :color="phases[station.phase].color" variant="tonal" size="44">
-                <v-icon :icon="station.icon" />
-              </v-avatar>
-              <div class="station-card__text">
-                <div class="station-card__title text-title-medium">
-                  <span class="text-medium-emphasis">{{ number }}.</span> {{ station.title }}
-                </div>
-                <div class="text-body-medium text-medium-emphasis">{{ station.hook }}</div>
-                <div class="station-card__meta">
-                  <span class="text-label-medium" :class="{ 'text-success': stationStates[station.id]?.status === 'done' }">
-                    <v-icon v-if="stationStates[station.id]?.status === 'done'" :icon="mdiCheckCircle" size="16" />
-                    {{ statusText(station) }}
-                  </span>
-                  <v-chip v-if="station.id === recommendedStationId" size="x-small" color="primary" variant="flat">
-                    {{ hasProgress ? 'дальше' : 'начать здесь' }}
-                  </v-chip>
-                  <v-chip v-if="!station.ready" size="x-small" variant="tonal">скоро</v-chip>
-                </div>
+          <div class="station-card__row">
+            <v-avatar :color="phases[station.phase].color" size="52" variant="tonal" rounded="xl">
+              <v-icon :icon="station.icon" size="28" />
+            </v-avatar>
+            <div class="station-card__content">
+              <div class="station-card__meta text-label-medium">
+                <span>Урок {{ index + 1 }}</span>
+                <span aria-hidden="true">·</span>
+                <v-icon v-if="stationStates[station.id]?.status === 'done'" :icon="mdiCheckCircle" color="success" size="16" />
+                <v-icon v-else-if="stationStates[station.id]?.status === 'not-started'" :icon="mdiClockOutline" size="14" />
+                <span>{{ statusText(station) }}</span>
+                <v-chip v-if="!station.ready" size="x-small">скоро</v-chip>
+              </div>
+              <h3 class="text-title-large font-weight-bold">{{ station.title }}</h3>
+              <p class="station-card__hook text-body-medium">{{ station.hook }}</p>
+              <div v-if="stationStates[station.id]?.status === 'in-progress'" class="station-card__progress">
                 <v-progress-linear
-                  v-if="stationStates[station.id]?.status === 'in-progress'"
-                  class="mt-2"
-                  :model-value="((stationStates[station.id]?.visitedCount ?? 0) / (stationStates[station.id]?.total || 1)) * 100"
+                  :model-value="((stationStates[station.id]?.visitedCount ?? 0) / station.steps.length) * 100"
                   :color="phases[station.phase].color"
-                  bg-color="surface-light"
-                  rounded
+                  :shape="station.id === hoveredLesson ? 'wavy' : 'flat'"
                   height="4"
                   aria-hidden="true"
                 />
               </div>
-              <v-icon class="station-card__chevron" :icon="mdiChevronRight" />
             </div>
-          </v-card>
-        </li>
-      </ol>
-    </section>
+            <v-icon
+              :icon="station.id === recommendedStationId ? mdiArrowRight : mdiChevronRight"
+              :color="station.id === recommendedStationId ? 'primary' : undefined"
+              size="22"
+            />
+          </div>
+        </v-card>
+      </li>
+    </ol>
   </div>
 </template>
 
 <style scoped>
+.course {
+  max-width: 1032px;
+  padding-top: clamp(16px, 3vw, 36px);
+}
+
+.course :is(h1, h2, h3, p) {
+  margin: 0;
+}
+
 .hero {
-  padding: 8px 0 24px;
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: clamp(24px, 4vw, 44px);
+  border-radius: 36px;
+  background: color-mix(in srgb, rgb(var(--v-theme-primary)) 16%, rgb(var(--v-theme-surface)));
 }
 
 .hero__title {
-  margin: 0 0 8px;
-  font-weight: 700;
+  font-size: clamp(2rem, 4.6vw, 3.25rem);
+  font-weight: 750;
+  letter-spacing: -0.045em;
+  line-height: 1.08;
+  text-wrap: balance;
 }
 
-.hero p {
-  margin: 0;
+.hero .hero__intro {
+  max-width: 43ch;
+  margin: 16px 0 24px;
 }
 
-.hero__button {
-  margin-top: 20px;
+.hero .hero__hint {
+  margin-top: 12px;
 }
 
-@media (max-width: 599px) {
-  .hero__button {
-    width: 100%;
-  }
+.hero__mini {
+  display: none;
 }
 
-.phase-group {
-  margin-top: 8px;
+.hero__art {
+  width: 100%;
+  color: rgb(var(--v-theme-primary));
 }
 
-.phase-group__title {
-  margin: 16px 0 8px;
-  padding-left: 28px;
-  color: rgb(var(--phase-color));
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+.course__heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 32px 4px 16px;
 }
 
-.phase-group__list {
+.lessons {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+  gap: 12px;
   list-style: none;
-  margin: 0;
   padding: 0;
-}
-
-.phase-group__item {
-  position: relative;
-  padding: 0 0 12px 28px;
-}
-
-.phase-group__item::before {
-  content: '';
-  position: absolute;
-  left: 8px;
-  top: 0;
-  bottom: 0;
-  width: 3px;
-  border-radius: 2px;
-  background: rgb(var(--phase-color));
-  opacity: 0.35;
-}
-
-.phase-group__item::after {
-  content: '';
-  position: absolute;
-  left: 2px;
-  top: 30px;
-  width: 15px;
-  height: 15px;
-  border-radius: 50%;
-  border: 3px solid rgb(var(--phase-color));
-  background: rgb(var(--v-theme-background));
-}
-
-.phase-group__item--in-progress::after {
-  background: linear-gradient(90deg, rgb(var(--phase-color)) 50%, rgb(var(--v-theme-background)) 50%);
-}
-
-.phase-group__item--done::after {
-  background: rgb(var(--phase-color));
+  margin: 0;
 }
 
 .station-card {
-  background: rgb(var(--v-theme-surface));
+  height: 100%;
+  display: grid;
+  align-items: center;
+  border: 2px solid transparent;
 }
 
 .station-card--recommended {
-  border-width: 2px;
+  border-color: rgb(var(--v-theme-primary));
 }
 
-.station-card__body {
+.station-card__row {
   display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 14px 8px 14px 14px;
+  align-items: center;
+  gap: clamp(10px, 1.6vw, 18px);
+  padding: 20px;
 }
 
-.station-card__text {
+.station-card__progress {
+  display: flex;
+  align-items: center;
+  height: 10px;
+  margin-top: 10px;
+}
+
+.station-card__content {
   flex: 1;
   min-width: 0;
-  color: rgb(var(--v-theme-on-surface));
-}
-
-.station-card__title {
-  font-weight: 600;
 }
 
 .station-card__meta {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 6px 8px;
-  margin-top: 6px;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 4px;
+  color: rgba(var(--v-theme-on-surface), .76);
 }
 
-.station-card__chevron {
-  align-self: center;
-  opacity: 0.5;
+.station-card .station-card__hook {
+  margin-top: 5px;
+  color: rgba(var(--v-theme-on-surface), .8);
+}
+
+@media (max-width: 680px) {
+  .hero {
+    display: block;
+    padding: 24px 20px;
+    border-radius: 26px;
+  }
+
+  .hero__art {
+    display: none;
+  }
+
+  .hero__actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .hero__mini {
+    display: block;
+    width: 104px;
+    min-width: 0;
+    color: rgb(var(--v-theme-primary));
+  }
+
+  .hero__title {
+    font-size: clamp(1.7rem, 8.5vw, 2.4rem);
+  }
+
+  .station-card__row {
+    align-items: flex-start;
+    padding: 16px 12px;
+  }
+
+  .station-card__row > :last-child {
+    align-self: center;
+  }
 }
 </style>

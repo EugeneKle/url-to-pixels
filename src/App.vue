@@ -22,7 +22,7 @@ const sections = [
 ]
 
 const route = useRoute()
-const { mdAndUp } = useDisplay()
+const { mdAndUp, width } = useDisplay()
 const { percent } = useProgress()
 const { isDark, toggleTheme } = useThemePreference()
 
@@ -44,7 +44,7 @@ const showBottomNav = computed(() => !mdAndUp.value && !inStation.value)
         density="comfortable"
         aria-label="Разделы"
       >
-        <v-tab v-for="section in sections" :key="section.to" :value="section.to" :to="section.to" :prepend-icon="section.icon">
+        <v-tab v-for="section in sections" :key="section.to" :value="section.to" :to="section.to" :prepend-icon="width >= 980 ? section.icon : undefined">
           {{ section.title }}
         </v-tab>
       </v-tabs>
@@ -93,11 +93,12 @@ const showBottomNav = computed(() => !mdAndUp.value && !inStation.value)
   color: inherit;
   text-decoration: none;
   font-weight: 700;
+  letter-spacing: -0.035em;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 
-@media (max-width: 420px) {
+@media (max-width: 420px), (min-width: 840px) and (max-width: 979px) {
   .app-title {
     font-size: 1.0625rem;
   }

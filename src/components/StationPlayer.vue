@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, shallowRef, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { mdiArrowLeft, mdiArrowRight, mdiCheck, mdiClose } from '@mdi/js'
+import { mdiArrowLeft, mdiArrowRight, mdiCheck, mdiChevronLeft } from '@mdi/js'
 import RichText from '@/components/RichText.vue'
 import StationFinish from '@/components/StationFinish.vue'
 import StepProgress from '@/components/StepProgress.vue'
@@ -147,7 +147,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   <div class="station-player app-content">
     <header class="station-player__header">
       <div class="station-player__toolbar">
-        <v-btn :icon="mdiClose" variant="text" size="small" to="/" aria-label="К урокам" title="К урокам" />
+        <v-btn :prepend-icon="mdiChevronLeft" variant="text" to="/">К урокам</v-btn>
         <v-chip size="small" variant="tonal" :color="phase.color">{{ phase.title }}</v-chip>
         <v-chip v-if="!props.station.ready" size="small" variant="tonal">скоро</v-chip>
         <span class="station-player__counter text-label-large text-medium-emphasis">
@@ -176,6 +176,10 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
           :next="next"
         />
         <v-card v-else-if="step" class="step-card" flat>
+          <div class="step-card__kind text-label-large">
+            <v-icon :icon="props.station.icon" size="20" />
+            {{ step.kind === 'quiz' ? 'Проверь себя' : step.kind === 'widget' ? 'Практика' : 'Разбор' }}
+          </div>
           <h2 class="step-card__title text-headline-small" data-step-title tabindex="-1">{{ step.title }}</h2>
           <StepText v-if="step.kind === 'text'" :step="step" />
           <div v-else-if="step.kind === 'widget'" class="step-card__widget">
@@ -240,7 +244,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-left: -8px;
+  margin-left: -12px;
 }
 
 .station-player__counter {
@@ -261,13 +265,25 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 }
 
 .step-card {
-  padding: 20px;
+  padding: clamp(20px, 3vw, 32px);
   background: rgb(var(--v-theme-surface));
   overflow: visible;
 }
 
+.step-card__kind {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-weight: 600;
+  color: rgb(var(--v-theme-primary));
+}
+
 .step-card__title {
-  margin: 0 0 16px;
+  margin: 8px 0 20px;
+  font-size: clamp(1.4rem, 3vw, 1.875rem);
+  line-height: 1.18;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
   font-weight: 700;
   outline: none;
 }
@@ -283,7 +299,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   bottom: var(--v-layout-bottom, 0px);
   z-index: 2;
   margin-inline: -16px;
-  padding: 10px 16px calc(12px + env(safe-area-inset-bottom));
+  padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
   background: linear-gradient(to top, rgb(var(--v-theme-background)) 75%, transparent);
 }
 

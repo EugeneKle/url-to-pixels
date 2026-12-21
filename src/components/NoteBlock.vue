@@ -25,17 +25,16 @@ const props = withDefaults(
 
 <style scoped>
 .note-block {
-  border-left: 4px solid rgb(var(--note-color));
-  border-radius: 12px;
-  padding: 12px 16px;
-  background: color-mix(in srgb, rgb(var(--note-color)) 12%, transparent);
+  border-radius: 18px;
+  padding: 16px;
+  background: color-mix(in srgb, rgb(var(--note-color)) 9%, transparent);
 }
 
 .note-block__label {
   display: flex;
   align-items: center;
   gap: 6px;
-  margin-bottom: 4px;
+  margin-bottom: 6px;
   color: rgb(var(--note-color));
   font-weight: 600;
 }

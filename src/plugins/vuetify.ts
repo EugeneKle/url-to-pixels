@@ -1,7 +1,8 @@
 import 'vuetify/styles'
 import { createVuetify } from 'vuetify'
+import { md3 } from 'vuetify/blueprints'
 import { aliases, mdi } from 'vuetify/iconsets/mdi-svg'
-import { readThemePreference } from '@/composables/useThemePreference'
+import { readAccent, readThemePreference } from '@/composables/useThemePreference'
 
 const phaseColorsDark = {
   'phase-browser': '#7AA7FF',
@@ -30,20 +31,26 @@ function onColors(names: string[], value: string): Record<string, string> {
   return Object.fromEntries(names.map((name) => [`on-${name}`, value]))
 }
 
+const accent = readAccent()
+
 export const vuetify = createVuetify({
+  blueprint: md3,
   theme: {
     defaultTheme: readThemePreference(),
     themes: {
       dark: {
         dark: true,
         colors: {
-          background: '#11141A',
-          surface: '#1A1F27',
-          'surface-bright': '#262C36',
-          'surface-light': '#262C36',
+          background: '#111118',
+          surface: '#1E1E29',
+          'surface-bright': '#2E2D3C',
+          'surface-light': '#2E2D3C',
+          'on-surface-light': '#F3F1FC',
           'surface-variant': '#C4CAD4',
-          'on-surface-variant': '#11141A',
-          primary: '#7AA7FF',
+          'on-surface-variant': '#111118',
+          primary: accent.dark,
+          'on-surface': '#F3F1FC',
+          'on-background': '#F3F1FC',
           secondary: '#7FD1C1',
           tertiary: '#C3A6FF',
           success: '#6FD08C',
@@ -57,13 +64,17 @@ export const vuetify = createVuetify({
       light: {
         dark: false,
         colors: {
-          background: '#F5F7FB',
+          background: '#F6F5FB',
           surface: '#FFFFFF',
           'surface-bright': '#FFFFFF',
-          'surface-light': '#EEF1F6',
+          'surface-light': '#EEEDF6',
+          'on-surface-light': '#222132',
           'surface-variant': '#424A57',
-          'on-surface-variant': '#EEF1F6',
-          primary: '#2F5FD0',
+          'on-surface-variant': '#EEEDF6',
+          primary: accent.light,
+          'on-primary': '#FFFFFF',
+          'on-surface': '#222132',
+          'on-background': '#222132',
           secondary: '#00796B',
           tertiary: '#6B4FD8',
           success: '#2E7D32',
@@ -82,7 +93,7 @@ export const vuetify = createVuetify({
   },
   defaults: {
     VCard: { rounded: 'xl' },
-    VBtn: { rounded: 'lg' },
-    VChip: { rounded: 'lg' },
+    VBtn: { rounded: 'pill' },
+    VChip: { rounded: 'pill' },
   },
 })

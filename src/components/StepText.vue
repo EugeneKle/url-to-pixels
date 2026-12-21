@@ -9,7 +9,7 @@ const props = defineProps<{ step: TextStep }>()
 
 <template>
   <div class="step-text">
-    <RichText class="text-body-large" :text="props.step.body" />
+    <RichText class="step-text__body text-body-large" :text="props.step.body" />
     <details v-if="props.step.selfCheck" class="step-text__check">
       <summary>{{ props.step.selfCheck.question }}</summary>
       <RichText :text="props.step.selfCheck.answer" />
@@ -30,10 +30,24 @@ const props = defineProps<{ step: TextStep }>()
   gap: 16px;
 }
 
+.step-text__body {
+  line-height: 1.6;
+}
+
+.step-text__check {
+  background: color-mix(in srgb, rgb(var(--v-theme-primary)) 9%, transparent);
+  padding-inline: 16px;
+  border-radius: 18px;
+}
+
+.step-text__check[open] {
+  padding-bottom: 16px;
+}
+
 .step-text__check summary {
   cursor: pointer;
   color: rgb(var(--v-theme-primary));
   font-weight: 600;
-  padding-block: 10px;
+  padding-block: 14px;
 }
 </style>
