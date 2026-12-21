@@ -23,6 +23,7 @@ export interface TextStep extends StepBase {
   body: string
   /** everyday analogy, shown in a highlighted block */
   analogy?: string
+  selfCheck?: { question: string; answer: string }
   /** where to see this in browser DevTools / terminal */
   devtools?: string
 }

@@ -10,6 +10,10 @@ const props = defineProps<{ step: TextStep }>()
 <template>
   <div class="step-text">
     <RichText class="text-body-large" :text="props.step.body" />
+    <details v-if="props.step.selfCheck" class="step-text__check">
+      <summary>{{ props.step.selfCheck.question }}</summary>
+      <RichText :text="props.step.selfCheck.answer" />
+    </details>
     <NoteBlock v-if="props.step.analogy" label="Аналогия" :icon="mdiLightbulbOnOutline" color="tertiary">
       <RichText :text="props.step.analogy" />
     </NoteBlock>
@@ -24,5 +28,12 @@ const props = defineProps<{ step: TextStep }>()
   display: flex;
   flex-direction: column;
   gap: 16px;
+}
+
+.step-text__check summary {
+  cursor: pointer;
+  color: rgb(var(--v-theme-primary));
+  font-weight: 600;
+  padding-block: 10px;
 }
 </style>

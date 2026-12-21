@@ -2,7 +2,7 @@ import type { SorterCategory, SorterItem } from './widgets/sorter'
 
 export const addressCategories: SorterCategory[] = [
   { id: 'public', label: 'Публичный', color: 'phase-network' },
-  { id: 'internal', label: 'Внутренний', color: 'tertiary' },
+  { id: 'internal', label: 'Непубличный', color: 'tertiary' },
 ]
 
 export const addressItems: SorterItem[] = [
@@ -16,13 +16,13 @@ export const addressItems: SorterItem[] = [
     id: '8-8-8-8',
     label: '`8.8.8.8`',
     answer: 'public',
-    explain: 'Публичный DNS-сервер Google. До него можно достучаться из любой точки интернета.',
+    explain: 'Публичный DNS-сервер Google. Доступ к нему может ограничить сеть.',
   },
   {
     id: 'loopback',
     label: '`127.0.0.1`',
     answer: 'internal',
-    explain: 'Это `localhost` — твой же компьютер. Пакет даже не выходит в сеть. На нём живёт твой dev-сервер.',
+    explain: 'Это адрес обратной петли (loopback). Пакет остаётся на твоём устройстве. Такой адрес не относится к частным диапазонам.',
   },
   {
     id: '172-217',
