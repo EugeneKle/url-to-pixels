@@ -78,7 +78,7 @@ onBeforeUnmount(() => clearTimeout(highlightTimer))
       v-if="allTerms.length === 0"
       :icon="mdiBookAlphabet"
       headline="Словарь пока пуст"
-      text="Термины появятся здесь, как только будут готовы станции. Загляните позже!"
+      text="Термины появятся здесь, как только будут готовы станции. Загляни позже."
     />
 
     <template v-else>
@@ -102,7 +102,7 @@ onBeforeUnmount(() => clearTimeout(highlightTimer))
         v-if="filtered.length === 0"
         :icon="mdiMagnify"
         headline="Ничего не нашлось"
-        text="Попробуйте другое слово или часть слова."
+        text="Попробуй другое слово или часть слова."
       />
 
       <section v-for="section in sections" :key="section.letter" class="glossary-section">

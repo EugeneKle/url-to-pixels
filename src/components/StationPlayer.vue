@@ -39,12 +39,13 @@ function stepParam(index: number): string {
 }
 
 function defaultIndex(): number {
+  const state = progress.stationProgress(props.station.id)
   const last = progress.lastPosition.value
   if (last?.stationId === props.station.id) {
     const index = steps.value.findIndex((step) => step.id === last.stepId)
-    if (index !== -1) return index
+    // a finished station reopened from the map starts over instead of on its last step
+    if (index !== -1 && !(state.completed && index === total.value - 1)) return index
   }
-  const state = progress.stationProgress(props.station.id)
   if (state.completed) return 0
   const firstUnvisited = steps.value.findIndex((step) => !state.visited.includes(step.id))
   return Math.max(firstUnvisited, 0)
@@ -196,7 +197,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 
     <footer v-if="!isFinish" class="station-player__nav">
       <p v-if="!canAdvance" class="station-player__hint text-body-small text-medium-emphasis">
-        Ответьте на вопрос, чтобы идти дальше
+        Ответь на вопрос, чтобы идти дальше
       </p>
       <div class="station-player__buttons">
         <v-btn

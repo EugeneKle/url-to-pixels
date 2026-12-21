@@ -213,7 +213,7 @@ const station: Station = {
       kind: 'text',
       title: 'Рукопожатие в DevTools и терминале',
       body: 'DevTools → Network → кликни запрос → вкладка **Timing**. **Initial connection** — время на установку соединения: TCP-рукопожатие плюс TLS, если это HTTPS. **SSL** — отдельно его TLS-часть. У запросов по уже открытому соединению этих строк нет.',
-      devtools: '`curl -v https://example.com` пишет `Connected to … port 443`. `curl -o /dev/null -s -w "%{time_connect}\\n" https://example.com` покажет, сколько секунд заняло рукопожатие. Полный журнал сети браузера — `chrome://net-export`. Сами SYN и ACK видно в Wireshark.',
+      devtools: '`curl -v https://example.com` пишет `Connected to … port 443` (в свежих версиях — `Established connection to …`). `curl -o /dev/null -s -w "%{time_connect}\\n" https://example.com` покажет, через сколько секунд от старта закончилось рукопожатие (DNS тоже входит). Полный журнал сети браузера — `chrome://net-export`. Сами SYN и ACK видно в Wireshark.',
     },
   ],
   takeaways: [

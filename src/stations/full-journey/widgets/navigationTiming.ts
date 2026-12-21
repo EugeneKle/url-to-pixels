@@ -72,7 +72,7 @@ export function summarizeNavigation(
 
   let tlsNote: string | undefined
   if (page.protocol === 'http:') tlsNote = 'страница открыта по http:// (например, localhost) — TLS здесь нет'
-  else if (tls === 0 && isQuic && !fromCache) tlsNote = 'в QUIC TLS встроен в рукопожатие и может не считаться отдельно'
+  else if (tls === 0 && isQuic && tcp > 0) tlsNote = 'в QUIC TLS встроен в рукопожатие и может не считаться отдельно'
   else if (tls === 0) tlsNote = reused
 
   const rows: TimingRow[] = [
@@ -100,7 +100,9 @@ export function summarizeNavigation(
       note:
         tcp > 0
           ? undefined
-          : isLocal && !fromCache
+          : isQuic && tls > 0
+            ? 'в QUIC соединение и TLS — одно рукопожатие; Chrome записывает всё его время в строку TLS'
+            : isLocal && !fromCache
             ? 'на localhost рукопожатие занимает доли миллисекунды — или соединение уже было открыто'
             : reused,
     },

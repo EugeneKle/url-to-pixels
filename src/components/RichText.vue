@@ -8,6 +8,8 @@ const props = defineProps<{
   text: string
   /** render as a single <span> (for buttons, list items, headings) */
   inline?: boolean
+  /** show [[term]] as plain text, e.g. inside a button where a nested popup button would swallow the click */
+  plainTerms?: boolean
 }>()
 
 const glossary = inject(glossaryKey, new Map())
@@ -26,6 +28,7 @@ function renderNode(node: InlineNode): VNodeChild {
     case 'break':
       return h('br')
     case 'term': {
+      if (props.plainTerms) return node.text ?? glossary.get(node.id)?.term ?? node.id
       const term = glossary.get(node.id)
       if (!term) {
         if (import.meta.env.DEV && !warnedIds.has(node.id)) {

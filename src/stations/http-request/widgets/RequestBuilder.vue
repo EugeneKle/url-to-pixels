@@ -134,7 +134,7 @@ function setFormat(next: BodyFormat) {
         />
       </template>
       <p v-else class="builder__note text-body-small text-medium-emphasis">
-        У {{ method }} тела нет — выбери POST, PUT или PATCH, чтобы его добавить.
+        {{ method === 'GET' ? 'У GET тела нет' : 'У DELETE тело обычно не шлют' }} — выбери POST, PUT или PATCH, чтобы его добавить.
       </p>
     </div>
 

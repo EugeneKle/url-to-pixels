@@ -9,6 +9,21 @@ export default defineConfig({
     // Vite resolves "/src" from the project root
     alias: [{ find: /^@\//, replacement: '/src/' }],
   },
+  build: {
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            // framework core only: per-component code stays in the chunk of the page that uses it
+            {
+              name: 'vendor',
+              test: /node_modules[\\/](@vue[\\/]|vue[\\/]|vue-router[\\/]|vuetify[\\/]lib[\\/](composables[\\/]|util[\\/]|locale[\\/]|directives[\\/]|iconsets[\\/]|framework\.js))/,
+            },
+          ],
+        },
+      },
+    },
+  },
   optimizeDeps: {
     // Vuetify 4: keeps overlay stacking working in dev, see the upgrade guide
     include: [

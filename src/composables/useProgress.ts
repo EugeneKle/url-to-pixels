@@ -48,18 +48,21 @@ function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
+// a damaged entry is dropped on its own, so one bad record never wipes the whole course
 function sanitizeStation(value: unknown): StationProgress | null {
-  if (!isObject(value) || !Array.isArray(value.visited) || !isObject(value.quiz)) return null
-  if (typeof value.completed !== 'boolean') return null
+  if (!isObject(value)) return null
   const quiz: Record<string, QuizRecord> = {}
-  for (const [stepId, record] of Object.entries(value.quiz)) {
-    if (!isObject(record) || typeof record.firstTry !== 'boolean' || typeof record.solved !== 'boolean') return null
-    quiz[stepId] = { firstTry: record.firstTry, solved: record.solved }
+  if (isObject(value.quiz)) {
+    for (const [stepId, record] of Object.entries(value.quiz)) {
+      if (isObject(record) && typeof record.firstTry === 'boolean' && typeof record.solved === 'boolean') {
+        quiz[stepId] = { firstTry: record.firstTry, solved: record.solved }
+      }
+    }
   }
   return {
-    visited: value.visited.filter((id): id is string => typeof id === 'string'),
+    visited: Array.isArray(value.visited) ? value.visited.filter((id): id is string => typeof id === 'string') : [],
     quiz,
-    completed: value.completed,
+    completed: value.completed === true,
   }
 }
 
@@ -69,8 +72,7 @@ function parse(raw: string): ProgressData | null {
   const result = emptyData()
   for (const [stationId, entry] of Object.entries(value.stations)) {
     const station = sanitizeStation(entry)
-    if (!station) return null
-    result.stations[stationId] = station
+    if (station) result.stations[stationId] = station
   }
   const last = value.last
   if (isObject(last) && typeof last.stationId === 'string' && typeof last.stepId === 'string') {
@@ -97,6 +99,11 @@ function load(): ProgressData {
 }
 
 const state = shallowRef<ProgressData>(load())
+
+// another tab saved progress: adopt it, otherwise this tab's next write would erase that tab's steps
+window.addEventListener('storage', (event) => {
+  if (event.key === STORAGE_KEY || event.key === null) state.value = load()
+})
 
 function commit(next: ProgressData) {
   state.value = next

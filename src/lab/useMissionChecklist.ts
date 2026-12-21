@@ -16,6 +16,10 @@ function load(): ReadonlySet<string> {
 
 const done = shallowRef<ReadonlySet<string>>(load())
 
+window.addEventListener('storage', (event) => {
+  if (event.key === STORAGE_KEY || event.key === null) done.value = load()
+})
+
 function commit(next: ReadonlySet<string>) {
   done.value = next
   try {

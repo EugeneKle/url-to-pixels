@@ -104,7 +104,7 @@ function headers(state: BuilderState): Header[] {
     list.push({
       name: 'Origin',
       value: `https://${HOST}`,
-      explain: '`Origin` — с какого сайта запрос. Браузер ставит его к запросам, меняющим данные, и ко всем запросам на чужой сайт — по нему работает CORS.',
+      explain: '`Origin` — с какого сайта запрос. Браузер ставит его ко всем запросам, кроме GET и HEAD, и к любому `fetch` на чужой сайт — по нему работает CORS.',
     })
   }
   if (body) {

@@ -163,7 +163,7 @@ export const parserFrames: ParserFrame[] = [
     render: 'painted',
     resources: { css: 'done', js: 'executed', img: 'done' },
     event: 'load',
-    text: 'Пришла `cat.jpg`, её отрисовали → событие `load`: загружено всё.',
+    text: 'Пришла `cat.jpg` → событие `load`: загружено всё. Отрисовать её браузер может и чуть позже.',
   },
 ]
 

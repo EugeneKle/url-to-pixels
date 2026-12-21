@@ -66,9 +66,17 @@ function explain(part: UrlPart, value: ParsedUrl): string {
       return 'Логин и пароль прямо в адресе. Устаревший способ: браузеры его прячут или предупреждают.'
     case 'subdomain':
       return `Поддомен. Владелец домена заводит их сам, сколько хочет: \`www\`, \`docs\`, \`api\`.${hostNote(part)}`
-    case 'domain':
-      return `[[domain|Домен]] — то, что покупают у регистратора. Вместе с зоной: \`${part.text}.${value.parts.find((item) => item.kind === 'tld')?.text ?? ''}\`.${hostNote(part)}`
+    case 'domain': {
+      const suffix = value.parts.find((item) => item.kind === 'tld')?.text ?? ''
+      if (suffix.includes('.')) {
+        return `[[domain|Домен]] внутри \`${suffix}\`: такие имена выдаёт владелец этого суффикса — регистратор или сервис вроде GitHub Pages.${hostNote(part)}`
+      }
+      return `[[domain|Домен]] — то, что покупают у регистратора. Вместе с зоной: \`${part.text}.${suffix}\`.${hostNote(part)}`
+    }
     case 'tld':
+      if (part.text.includes('.')) {
+        return `\`${part.text}\` — не одна зона, а публичный суффикс: имена под ним раздают, как под зоной. Сама [[tld|TLD]] здесь — \`${part.text.split('.').at(-1)}\`.${hostNote(part)}`
+      }
       return `Зона верхнего уровня, [[tld|TLD]]: \`com\`, \`ru\`, \`dev\`. Хост читается справа налево — от зоны к поддомену.${hostNote(part)}`
     case 'host':
       if (value.hostKind === 'ip') return '[[host|Хост]] — сразу [[ip-address|IP-адрес]]. DNS не нужен: браузер уже знает, куда идти.'

@@ -10,10 +10,12 @@ export const router = createRouter({
     { path: '/glossary', name: 'glossary', component: () => import('@/pages/GlossaryPage.vue') },
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ],
-  scrollBehavior(to, _from, savedPosition) {
+  scrollBehavior(to, from, savedPosition) {
     if (savedPosition) return savedPosition
     // GlossaryPage scrolls to the requested term itself
     if (to.name === 'glossary' && to.query.term) return false
+    // LabPage mirrors the open panel in ?open= and scrolls to it itself
+    if (to.name === 'lab' && from.name === 'lab') return false
     return { top: 0 }
   },
 })

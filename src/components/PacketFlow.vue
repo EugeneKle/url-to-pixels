@@ -23,6 +23,11 @@ const BOTTOM_PADDING = 14
 const LIFELINE_GAP = 5
 const HEAD_LENGTH = 10
 const SELF_LOOP_WIDTH = 26
+const MIN_LABEL_WIDTH = 136
+const NOTE_LINE_HEIGHT = 16
+// monospace text-label-small: 11px glyph plus letter-spacing, rounded up
+const NOTE_CHAR_WIDTH = 7.2
+const NOTE_MAX_LINES = 3
 
 interface Box {
   left: number
@@ -79,43 +84,52 @@ function colorOf(message: FlowMessage): string {
   return `rgb(var(--v-theme-${message.color ?? 'primary'}))`
 }
 
-const rows = computed<Row[]>(() =>
-  props.messages.slice(0, current.value + 1).map((message, index) => {
-    const y = TOP_PADDING + index * ROW_HEIGHT + LINE_OFFSET
-    const x1 = xOf(message.from)
-    const x2 = xOf(message.to)
-    const self = message.from === message.to
-    const direction: 1 | -1 = x2 >= x1 ? 1 : -1
-    const start = x1 + direction * LIFELINE_GAP
-    const fullEnd = x2 - direction * LIFELINE_GAP
-    const end = message.lost ? (x1 + x2) / 2 : fullEnd
-    const lineEnd = message.lost ? end : end - direction * (HEAD_LENGTH - 2)
-
-    if (self) {
-      const rightRoom = width.value - (x1 + SELF_LOOP_WIDTH + 8)
-      const side: 1 | -1 = rightRoom >= 72 || rightRoom >= x1 ? 1 : -1
-      const labelWidth = side === 1 ? rightRoom : Math.min(x1 - SELF_LOOP_WIDTH - 8, 160)
-      const left = side === 1 ? x1 + SELF_LOOP_WIDTH + 8 : x1 - SELF_LOOP_WIDTH - 8 - labelWidth
-      return {
-        index,
-        message,
-        color: colorOf(message),
-        y,
-        self,
-        start,
-        end,
-        lineEnd,
-        direction: side,
-        selfX: x1,
-        label: { left, top: y - 34, width: labelWidth },
-        note: { left, top: y + 2, width: labelWidth },
-        align: side === 1 ? 'start' : 'end',
-      }
+/** greedy word wrap estimate; the note font is monospace, so character count is a good proxy for width */
+function noteLineCount(text: string, boxWidth: number): number {
+  const perLine = Math.max(Math.floor((boxWidth - 8) / NOTE_CHAR_WIDTH), 1)
+  let lines = 1
+  let used = 0
+  for (const word of text.split(/\s+/).filter(Boolean)) {
+    if (used > 0 && used + 1 + word.length <= perLine) {
+      used += 1 + word.length
+      continue
     }
+    if (used > 0) lines += 1
+    lines += Math.ceil(word.length / perLine) - 1
+    used = word.length % perLine || perLine
+  }
+  return lines
+}
 
-    const center = (x1 + x2) / 2
-    const labelWidth = Math.max(Math.abs(x2 - x1) - 12, 96)
-    const left = clamp(center - labelWidth / 2, 0, width.value - labelWidth)
+function extraHeight(message: FlowMessage, noteWidth: number): number {
+  const lines = (message.note ? noteLineCount(message.note, noteWidth) : 0) + (message.lost ? 1 : 0)
+  return Math.max(Math.min(lines, NOTE_MAX_LINES) - 1, 0) * NOTE_LINE_HEIGHT
+}
+
+const rows = computed<Row[]>(() => {
+  let offset = TOP_PADDING + LINE_OFFSET
+  return props.messages.slice(0, current.value + 1).map((message, index) => {
+    const row = layoutRow(message, index, offset)
+    offset += ROW_HEIGHT + extraHeight(message, row.note.width)
+    return row
+  })
+})
+
+function layoutRow(message: FlowMessage, index: number, y: number): Row {
+  const x1 = xOf(message.from)
+  const x2 = xOf(message.to)
+  const self = message.from === message.to
+  const direction: 1 | -1 = x2 >= x1 ? 1 : -1
+  const start = x1 + direction * LIFELINE_GAP
+  const fullEnd = x2 - direction * LIFELINE_GAP
+  const end = message.lost ? (x1 + x2) / 2 : fullEnd
+  const lineEnd = message.lost ? end : end - direction * (HEAD_LENGTH - 2)
+
+  if (self) {
+    const rightRoom = width.value - (x1 + SELF_LOOP_WIDTH + 8)
+    const side: 1 | -1 = rightRoom >= 72 || rightRoom >= x1 ? 1 : -1
+    const labelWidth = side === 1 ? rightRoom : Math.min(x1 - SELF_LOOP_WIDTH - 8, 160)
+    const left = side === 1 ? x1 + SELF_LOOP_WIDTH + 8 : x1 - SELF_LOOP_WIDTH - 8 - labelWidth
     return {
       index,
       message,
@@ -125,16 +139,40 @@ const rows = computed<Row[]>(() =>
       start,
       end,
       lineEnd,
-      direction,
+      direction: side,
       selfX: x1,
-      label: { left, top: y - 38, width: labelWidth },
-      note: { left, top: y + 5, width: labelWidth },
-      align: 'center',
+      label: { left, top: y - 34, width: labelWidth },
+      note: { left, top: y + 2, width: labelWidth },
+      align: side === 1 ? 'start' : 'end',
     }
-  }),
-)
+  }
 
-const svgHeight = computed(() => TOP_PADDING + Math.max(rows.value.length, 1) * ROW_HEIGHT + BOTTOM_PADDING)
+  const center = (x1 + x2) / 2
+  // one message per row, so the label may overhang neighbouring lifelines instead of breaking words
+  const labelWidth = Math.min(Math.max(Math.abs(x2 - x1) - 12, MIN_LABEL_WIDTH), width.value)
+  const left = clamp(center - labelWidth / 2, 0, width.value - labelWidth)
+  return {
+    index,
+    message,
+    color: colorOf(message),
+    y,
+    self,
+    start,
+    end,
+    lineEnd,
+    direction,
+    selfX: x1,
+    label: { left, top: y - 38, width: labelWidth },
+    note: { left, top: y + 5, width: labelWidth },
+    align: 'center',
+  }
+}
+
+const svgHeight = computed(() => {
+  const last = rows.value[rows.value.length - 1]
+  if (!last) return TOP_PADDING + ROW_HEIGHT + BOTTOM_PADDING
+  return last.y - LINE_OFFSET + ROW_HEIGHT + extraHeight(last.message, last.note.width) + BOTTOM_PADDING
+})
 
 function arrowHead(row: Row): string {
   if (row.self) {
@@ -312,19 +350,31 @@ onBeforeUnmount(() => {
           :class="{ 'packet-flow__row--past': row.index < current }"
           :style="{ color: row.color }"
         >
-          <path v-if="row.self" class="packet-flow__line pf-draw" :d="selfPath(row)" pathLength="1" />
+          <!-- only the newest row animates: settled rows never depend on a running animation -->
+          <path
+            v-if="row.self"
+            class="packet-flow__line"
+            :class="{ 'pf-draw': row.index === current }"
+            :d="selfPath(row)"
+            pathLength="1"
+          />
           <line
             v-else
-            class="packet-flow__line pf-draw"
-            :class="{ 'packet-flow__line--lost': row.message.lost }"
+            class="packet-flow__line"
+            :class="{ 'packet-flow__line--lost': row.message.lost, 'pf-draw': row.index === current }"
             :x1="row.start"
             :x2="row.lineEnd"
             :y1="row.y"
             :y2="row.y"
             pathLength="1"
           />
-          <polygon v-if="!row.message.lost" class="packet-flow__head pf-appear" :points="arrowHead(row)" />
-          <g v-else class="packet-flow__drop pf-appear">
+          <polygon
+            v-if="!row.message.lost"
+            class="packet-flow__head"
+            :class="{ 'pf-appear': row.index === current }"
+            :points="arrowHead(row)"
+          />
+          <g v-else class="packet-flow__drop" :class="{ 'pf-appear': row.index === current }">
             <line :x1="row.end - 6" :x2="row.end + 6" :y1="row.y - 6" :y2="row.y + 6" />
             <line :x1="row.end - 6" :x2="row.end + 6" :y1="row.y + 6" :y2="row.y - 6" />
           </g>
@@ -348,9 +398,8 @@ onBeforeUnmount(() => {
           :class="[`packet-flow__label--${row.align}`, { 'packet-flow__label--past': row.index < current }]"
           :style="{ left: `${row.note.left}px`, top: `${row.note.top}px`, width: `${row.note.width}px` }"
         >
-          <span class="packet-flow__note-text pf-fade text-label-small">
-            {{ row.message.lost ? (row.message.note ? `${row.message.note} · потерян` : 'потерян') : row.message.note }}
-          </span>
+          <span v-if="row.message.note" class="packet-flow__note-text pf-fade text-label-small">{{ row.message.note }}</span>
+          <span v-if="row.message.lost" class="packet-flow__note-text packet-flow__note-text--lost pf-fade text-label-small">потерян</span>
         </div>
       </template>
     </div>
@@ -367,7 +416,7 @@ onBeforeUnmount(() => {
         <RichText v-if="currentMessage.detail" class="text-body-medium mt-1" :text="currentMessage.detail" />
       </template>
       <p v-else class="text-body-medium text-medium-emphasis">
-        Нажмите «Шаг», чтобы отправить первое сообщение, или «Играть», чтобы смотреть подряд.
+        Нажми «Шаг», чтобы отправить первое сообщение, или «Играть», чтобы смотреть подряд.
       </p>
     </div>
   </div>
@@ -421,6 +470,10 @@ onBeforeUnmount(() => {
 @media (max-width: 480px) {
   .packet-flow__actor-label {
     font-size: 0.75rem;
+  }
+
+  .packet-flow__label-text {
+    font-size: 0.8125rem;
   }
 }
 
@@ -506,6 +559,19 @@ onBeforeUnmount(() => {
   text-align: end;
 }
 
+.packet-flow__note {
+  flex-direction: column;
+  align-items: center;
+}
+
+.packet-flow__note.packet-flow__label--start {
+  align-items: flex-start;
+}
+
+.packet-flow__note.packet-flow__label--end {
+  align-items: flex-end;
+}
+
 .packet-flow__label--past {
   opacity: 0.4;
 }
@@ -516,7 +582,7 @@ onBeforeUnmount(() => {
   background: rgb(var(--v-theme-surface));
   font-weight: 700;
   line-height: 1.2;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -530,9 +596,12 @@ onBeforeUnmount(() => {
   background: rgb(var(--v-theme-surface));
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  max-width: 100%;
+  overflow-wrap: break-word;
+}
+
+.packet-flow__note-text--lost {
+  color: rgb(var(--v-theme-error));
 }
 
 .packet-flow__detail {

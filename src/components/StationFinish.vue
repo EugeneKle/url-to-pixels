@@ -37,7 +37,7 @@ const confetti = Array.from({ length: 14 }, (_, index) => ({
 
     <v-card v-if="props.station.takeaways.length > 0" class="station-finish__card" flat>
       <v-card-item>
-        <v-card-title class="text-title-medium">Что вы теперь знаете</v-card-title>
+        <v-card-title class="text-title-medium">Что ты теперь знаешь</v-card-title>
       </v-card-item>
       <v-card-text>
         <ul class="station-finish__takeaways">

@@ -101,7 +101,7 @@ const saving = computed(() => {
     </div>
 
     <p class="rounds__saving text-body-medium">
-      На каждом новом соединении QUIC 0-RTT экономит <strong>{{ saving }} мс</strong> по сравнению с TCP + TLS 1.2.
+      При повторном заходе QUIC 0-RTT экономит <strong>{{ saving }} мс</strong> по сравнению с TCP + TLS 1.2.
     </p>
     <p class="rounds__footnote text-body-small text-medium-emphasis">
       DNS не считаем. TLS 1.2 — полное рукопожатие. TLS 1.3 поверх TCP тоже умеет 0-RTT при повторном заходе, но

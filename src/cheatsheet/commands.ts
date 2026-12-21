@@ -29,7 +29,7 @@ export const commands: CheatSection = {
       kind: 'commands',
       title: 'DNS',
       items: [
-        { title: 'Адрес по имени', unix: 'dig example.com', windows: 'nslookup example.com', text: 'A-запись и TTL' },
+        { title: 'Адрес по имени', unix: 'dig example.com', windows: 'Resolve-DnsName example.com', text: 'A-запись и TTL' },
         { title: 'Коротко и IPv6', unix: 'dig +short AAAA example.com', windows: 'nslookup -type=AAAA example.com', text: 'только адреса' },
         { title: 'Спросить конкретный резолвер', unix: 'dig @1.1.1.1 example.com', windows: 'nslookup example.com 1.1.1.1', text: 'мимо резолвера провайдера' },
         { title: 'Весь путь от корня', unix: 'dig +trace example.com', windows: '', text: 'корень → TLD → авторитетный сервер' },

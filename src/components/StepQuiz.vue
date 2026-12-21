@@ -73,7 +73,7 @@ function reveal() {
             <v-icon v-else-if="optionState(index) === 'wrong'" :icon="mdiClose" size="20" />
             <template v-else>{{ String.fromCharCode(65 + index) }}</template>
           </span>
-          <RichText class="step-quiz__option-text" :text="option" inline />
+          <RichText class="step-quiz__option-text" :text="option" inline plain-terms />
           <span v-if="optionState(index) === 'wrong'" class="visually-hidden">— неверно</span>
           <span v-if="optionState(index) === 'correct'" class="visually-hidden">— правильный ответ</span>
         </span>
@@ -82,7 +82,7 @@ function reveal() {
 
     <div aria-live="polite">
       <div v-if="lastPickWrong" class="step-quiz__retry">
-        <span class="text-body-medium">Не совсем. Попробуйте другой вариант.</span>
+        <span class="text-body-medium">Не совсем. Попробуй другой вариант.</span>
         <v-btn variant="text" size="small" :prepend-icon="mdiEyeOutline" @click="reveal">Показать ответ</v-btn>
       </div>
 

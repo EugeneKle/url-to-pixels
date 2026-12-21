@@ -60,7 +60,7 @@ function statusText(station: Station): string {
 <template>
   <div class="app-content">
     <section class="hero">
-      <h1 class="text-headline-medium hero__title">Что происходит, когда вы вводите адрес сайта?</h1>
+      <h1 class="text-headline-medium hero__title">Что происходит, когда ты вводишь адрес сайта?</h1>
       <p class="text-body-large text-medium-emphasis">
         12 коротких станций: от строки браузера до пикселей на экране. По одной мысли за раз.
       </p>

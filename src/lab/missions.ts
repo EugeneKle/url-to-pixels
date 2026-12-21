@@ -62,10 +62,10 @@ export const missions: Mission[] = [
     id: 'dns-lookup',
     title: 'Спроси DNS напрямую',
     commands: [
-      { unix: 'dig example.com', windows: 'nslookup example.com' },
+      { unix: 'dig example.com', windows: 'Resolve-DnsName example.com' },
       { unix: 'dig +short AAAA example.com', windows: 'nslookup -type=AAAA example.com' },
     ],
-    look: 'В `ANSWER SECTION` у dig — запись `A`: IP-адрес и TTL в секундах. Повтори через минуту: если ответ из кэша резолвера, TTL станет меньше.',
+    look: 'В `ANSWER SECTION` у dig (в Windows — таблица с колонкой `TTL`) — запись `A`: IP-адрес и TTL в секундах. Повтори через минуту: если ответ из кэша резолвера, TTL станет меньше.',
     note: 'Нет dig? В Linux он в пакете dnsutils (или bind-utils), в macOS есть сразу.',
     station: 'dns',
   },
