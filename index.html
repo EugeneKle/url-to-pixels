@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Интерактивный курс: что происходит между вводом URL и отрисовкой страницы" />
+    <meta name="color-scheme" content="dark light" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <title>От URL до пикселей</title>
+    <!-- Vuetify 4 layer order must be declared before any stylesheet -->
+    <style>
+      @layer vuetify-core { @layer reset, base; }
+      @layer vuetify-components;
+      @layer vuetify-overrides;
+      @layer vuetify-utilities { @layer theme-base, typography, helpers, theme-background, theme-foreground; }
+      @layer vuetify-final { @layer transitions, trumps; }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
