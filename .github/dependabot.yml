@@ -4,6 +4,10 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # @volar/typescript requires TypeScript <7. Revisit when upgrading vue-tsc.
+    ignore:
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
     groups:
       npm-minor-patch:
         update-types: [minor, patch]
