@@ -9,7 +9,7 @@ import StepQuiz from '@/components/StepQuiz.vue'
 import StepText from '@/components/StepText.vue'
 import { useProgress } from '@/composables/useProgress'
 import { phases } from '@/phases'
-import { nextStation } from '@/stations'
+import { nextStation, stations } from '@/stations'
 import type { Station } from '@/types'
 
 const props = defineProps<{ station: Station }>()
@@ -23,6 +23,7 @@ const direction = shallowRef<'forward' | 'back'>('forward')
 const steps = computed(() => props.station.steps)
 const total = computed(() => steps.value.length)
 const phase = computed(() => phases[props.station.phase])
+const lessonNumber = computed(() => stations.findIndex((item) => item.id === props.station.id) + 1)
 const next = computed(() => nextStation(props.station.id))
 
 const isOwnRoute = computed(() => route.name === 'station' && route.params.id === props.station.id)
@@ -146,7 +147,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   <div class="station-player app-content">
     <header class="station-player__header">
       <div class="station-player__toolbar">
-        <v-btn :icon="mdiClose" variant="text" size="small" to="/" aria-label="На карту" title="На карту" />
+        <v-btn :icon="mdiClose" variant="text" size="small" to="/" aria-label="К урокам" title="К урокам" />
         <v-chip size="small" variant="tonal" :color="phase.color">{{ phase.title }}</v-chip>
         <v-chip v-if="!props.station.ready" size="small" variant="tonal">скоро</v-chip>
         <span class="station-player__counter text-label-large text-medium-emphasis">
@@ -156,7 +157,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
           <template v-else>шаг {{ index + 1 }} из {{ total }}</template>
         </span>
       </div>
-      <h1 class="station-player__title text-title-large">{{ props.station.title }}</h1>
+      <h1 class="station-player__title text-title-large">Урок {{ lessonNumber }}. {{ props.station.title }}</h1>
       <StepProgress
         :titles="steps.map((item) => item.title)"
         :current="index"

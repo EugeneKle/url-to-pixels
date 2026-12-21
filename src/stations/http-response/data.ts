@@ -27,11 +27,11 @@ export const responseLines: RawLine[] = [
   },
   {
     text: 'Cache-Control: no-cache',
-    explain: '`Cache-Control` — правила хранения ответа в кэше. Подробно — в следующей станции.',
+    explain: '`Cache-Control` — правила хранения ответа в кэше. Подробно — в следующем уроке.',
   },
   {
     text: 'Set-Cookie: session=7f3a9c; Secure; HttpOnly; SameSite=Lax',
-    explain: '`Set-Cookie` — «запомни и присылай мне в каждом запросе». Отсюда берётся `Cookie` из прошлой станции.',
+    explain: '`Set-Cookie` — просьба сохранить cookie и присылать её с подходящими запросами. Отсюда берётся `Cookie` из предыдущего урока.',
   },
   {
     text: 'Strict-Transport-Security: max-age=31536000',
@@ -176,7 +176,7 @@ export const statusRounds: ChoiceRound[] = [
     options: ['200 OK', '204 No Content', '304 Not Modified', '302 Found'],
     correct: 2,
     badge: '3xx, но не редирект',
-    explain: '`304` — ответ без тела: «у тебя уже актуальная версия». Как браузер об этом спрашивает — в станции про кэш.',
+    explain: '`304` — ответ без тела: «у тебя уже актуальная версия». Как браузер об этом спрашивает — в уроке про кэш.',
   },
 ]
 

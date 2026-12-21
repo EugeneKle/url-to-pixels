@@ -78,7 +78,7 @@ onBeforeUnmount(() => clearTimeout(highlightTimer))
       v-if="allTerms.length === 0"
       :icon="mdiBookAlphabet"
       headline="Словарь пока пуст"
-      text="Термины появятся здесь, как только будут готовы станции. Загляни позже."
+      text="Здесь будут собраны термины из уроков курса."
     />
 
     <template v-else>

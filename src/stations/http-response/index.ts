@@ -89,7 +89,7 @@ const station: Station = {
       id: 'headers',
       kind: 'text',
       title: 'Какие заголовки ответа важны?',
-      body: '`Content-Type` — [[mime-type|MIME-тип]] тела: `text/html`, `application/json`, `image/avif`. Браузер верит ему, а не расширению файла в URL.\n\n`Content-Length` — размер тела. `Location` — куда идти при редиректе. `Set-Cookie` и `Cache-Control` — про куки и кэш, это следующая станция. Ещё есть охранные: `Content-Security-Policy` и `Strict-Transport-Security`.',
+      body: '`Content-Type` — [[mime-type|MIME-тип]] тела: `text/html`, `application/json`, `image/avif`. Браузер верит ему, а не расширению файла в URL.\n\n`Content-Length` — размер тела. `Location` — куда идти при редиректе. `Set-Cookie` и `Cache-Control` — про куки и кэш, их разберём в следующем уроке. Ещё есть охранные: `Content-Security-Policy` и `Strict-Transport-Security`.',
     },
     {
       id: 'quiz-mime',

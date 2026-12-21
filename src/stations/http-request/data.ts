@@ -25,7 +25,7 @@ export const getRequestLines: RawLine[] = [
   },
   {
     text: 'Accept-Encoding: gzip, deflate, br, zstd',
-    explain: '`Accept-Encoding` — какие сжатия браузер умеет распаковать. Сервер выберет одно — это в станции про ответ.',
+    explain: '`Accept-Encoding` — какие сжатия браузер умеет распаковать. Как сервер выбирает сжатие, узнаешь в уроке «HTTP-ответ».',
   },
   {
     text: 'Cookie: session=7f3a9c',
@@ -84,7 +84,7 @@ export const headerRounds: ChoiceRound[] = [
     prompt: 'Сказать, с какого сайта отправлен запрос, — чтобы сервер решил, пускать ли его',
     options: ['Referer', 'Cookie', 'Host', 'Origin'],
     correct: 3,
-    explain: '`Origin` — только схема, домен и порт, без пути. На нём держится CORS — разберём в станции про кэш и куки.',
+    explain: '`Origin` — только схема, домен и порт, без пути. На нём держится CORS — разберём в уроке про кэш и куки.',
   },
   {
     prompt: 'Назвать браузер и операционную систему',

@@ -12,7 +12,7 @@ const emit = defineEmits<{ jump: [index: number] }>()
 </script>
 
 <template>
-  <nav class="step-progress" aria-label="Шаги станции" :style="{ '--segment-color': `var(--v-theme-${props.color})` }">
+  <nav class="step-progress" aria-label="Шаги урока" :style="{ '--segment-color': `var(--v-theme-${props.color})` }">
     <ol class="step-progress__list">
       <li v-for="(title, index) in props.titles" :key="index" class="step-progress__item">
         <button

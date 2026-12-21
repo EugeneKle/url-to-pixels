@@ -5,7 +5,7 @@ import { useDisplay } from 'vuetify'
 import {
   mdiBookAlphabet,
   mdiFlaskOutline,
-  mdiMapOutline,
+  mdiBookOpenPageVariantOutline,
   mdiNoteTextOutline,
   mdiWeatherNight,
   mdiWeatherSunny,
@@ -15,7 +15,7 @@ import { useProgress } from '@/composables/useProgress'
 import { useThemePreference } from '@/composables/useThemePreference'
 
 const sections = [
-  { to: '/', title: 'Путь', icon: mdiMapOutline },
+  { to: '/', title: 'Уроки', icon: mdiBookOpenPageVariantOutline },
   { to: '/lab', title: 'Лаборатория', icon: mdiFlaskOutline },
   { to: '/cheatsheet', title: 'Шпаргалка', icon: mdiNoteTextOutline },
   { to: '/glossary', title: 'Словарь', icon: mdiBookAlphabet },

@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { mdiArrowRight, mdiCheckBold, mdiCheckCircleOutline, mdiMapOutline } from '@mdi/js'
+import { mdiArrowRight, mdiCheckBold, mdiCheckCircleOutline, mdiBookOpenPageVariantOutline } from '@mdi/js'
 import RichText from '@/components/RichText.vue'
+import { useProgress } from '@/composables/useProgress'
 import type { Station } from '@/types'
 
 const props = defineProps<{
@@ -8,6 +9,8 @@ const props = defineProps<{
   score: { firstTry: number; total: number }
   next?: Station
 }>()
+
+const { allDone } = useProgress()
 
 const confetti = Array.from({ length: 14 }, (_, index) => ({
   angle: `${(360 / 14) * index}deg`,
@@ -31,13 +34,13 @@ const confetti = Array.from({ length: 14 }, (_, index) => ({
     </div>
 
     <h2 class="text-headline-small font-weight-bold text-center" data-step-title tabindex="-1">
-      {{ props.next ? 'Станция пройдена!' : 'Весь путь пройден!' }}
+      {{ allDone ? 'Курс пройден!' : 'Урок пройден!' }}
     </h2>
     <p class="text-body-large text-medium-emphasis text-center">«{{ props.station.title }}»</p>
 
     <v-card v-if="props.station.takeaways.length > 0" class="station-finish__card" flat>
       <v-card-item>
-        <v-card-title class="text-title-medium">Что ты теперь знаешь</v-card-title>
+        <v-card-title class="text-title-medium">Главное из урока</v-card-title>
       </v-card-item>
       <v-card-text>
         <ul class="station-finish__takeaways">
@@ -63,16 +66,16 @@ const confetti = Array.from({ length: 14 }, (_, index) => ({
         :append-icon="mdiArrowRight"
         class="station-finish__next"
       >
-        <span class="station-finish__next-label">Следующая станция: {{ props.next.title }}</span>
+        <span class="station-finish__next-label">Следующий урок · {{ props.next.title }}</span>
       </v-btn>
       <v-btn
         :color="props.next ? undefined : 'primary'"
         :variant="props.next ? 'tonal' : 'flat'"
         size="large"
         to="/"
-        :prepend-icon="mdiMapOutline"
+        :prepend-icon="mdiBookOpenPageVariantOutline"
       >
-        На карту
+        К урокам
       </v-btn>
     </div>
   </section>

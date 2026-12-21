@@ -26,8 +26,8 @@ const continueLabel = computed(() => {
 const continueHint = computed(() => {
   const station = continueStation.value
   const target = continueTarget.value
-  if (!station || !target) return 'Все станции пройдены — можно повторить любую'
-  if (!hasProgress.value) return `Первая станция: «${station.title}» · ${station.minutes} мин`
+  if (!station || !target) return 'Все уроки пройдены. Можно повторить любой.'
+  if (!hasProgress.value) return `Урок 1. ${station.title} · ${station.minutes} мин`
   return `«${station.title}» · шаг ${target.stepIndex + 1} из ${station.steps.length}`
 })
 
@@ -52,7 +52,7 @@ const groups = computed<PhaseGroup[]>(() => {
 function statusText(station: Station): string {
   const state = stationStates.value[station.id]
   if (!state || state.status === 'not-started') return `${station.minutes} мин`
-  if (state.status === 'done') return 'пройдено'
+  if (state.status === 'done') return 'урок пройден'
   return `${state.visitedCount} из ${state.total} шагов`
 }
 </script>
@@ -62,7 +62,7 @@ function statusText(station: Station): string {
     <section class="hero">
       <h1 class="text-headline-medium hero__title">Что происходит, когда ты вводишь адрес сайта?</h1>
       <p class="text-body-large text-medium-emphasis">
-        12 коротких станций: от строки браузера до пикселей на экране. По одной мысли за раз.
+        За {{ stations.length }} коротких уроков ты узнаешь, как браузер находит сайт, получает данные и рисует страницу.
       </p>
       <v-btn
         class="hero__button"
@@ -76,10 +76,10 @@ function statusText(station: Station): string {
         {{ continueLabel }}
       </v-btn>
       <p class="text-body-medium text-medium-emphasis mt-2">{{ continueHint }}</p>
-      <p class="text-label-large mt-1">Пройдено станций: {{ doneCount }} из {{ stations.length }}</p>
+      <p class="text-label-large mt-1">Пройдено {{ doneCount }} из {{ stations.length }} уроков</p>
     </section>
 
-    <h2 class="visually-hidden">Карта курса</h2>
+    <h2 class="visually-hidden">Уроки курса</h2>
     <section
       v-for="group in groups"
       :key="group.phase"
